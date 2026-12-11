@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Antique Khan · Sales Dashboard</title>
+<style>
+:root{--g:#173D32;--g2:#0F2B23;--gold:#C9A55C;--gl:#E6D2A0;--iv:#EFE3BF;--mut:#B9B08F;--line:rgba(201,165,92,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--g2);color:var(--iv);font:15px/1.4 'Segoe UI',Tahoma,Arial,sans-serif;padding:16px 14px 40px;max-width:980px;margin:0 auto}
+h1{font:600 20px Georgia,serif;letter-spacing:.1em;color:var(--gold)}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;border:1px solid var(--gold);border-radius:99px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--gl);padding:7px 14px;font:inherit;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--gold);color:var(--g2);font-weight:700}
+.card{background:var(--g);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--g);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:24px;color:var(--gl);font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.kpi span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:end;border-bottom:1px solid rgba(201,165,92,.15)}
+th:first-child,td:first-child{text-align:start}
+th{font-size:11.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}
+.bar .n{flex:0 0 38%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{flex:1;height:14px;background:rgba(201,165,92,.12);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.bar .v{flex:0 0 auto;min-width:46px;text-align:end;color:var(--gl);font-variant-numeric:tabular-nums}
+.hrs{display:flex;align-items:flex-end;gap:3px;height:110px;direction:ltr}
+.hrs div{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.hl{display:flex;gap:3px;font-size:10px;color:var(--mut);direction:ltr}.hl span{flex:1;text-align:center}
+.fun{display:flex;gap:8px;align-items:stretch}
+.fun div{flex:1;text-align:center;padding:10px 4px;border-radius:8px;background:rgba(201,165,92,.12)}
+.fun b{display:block;font-size:20px;color:var(--gl)}.fun small{font-size:11.5px;color:var(--mut)}
+.set{display:none}.set.show{display:block}
+.set input{width:100%;margin:6px 0 10px;padding:10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--iv);font:15px inherit}
+.btn{background:linear-gradient(180deg,#EEDFAE,#D9BE7C);color:var(--g2);border:0;border-radius:8px;padding:10px 18px;font:700 14px inherit;cursor:pointer}
+.link{background:none;border:0;color:var(--gl);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.msg{color:var(--mut);font-size:13px;margin:8px 0}.err{color:#f0a090}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.dim{color:var(--mut)}
+</style></head><body>
+<div class="top"><h1>ANTIQUE KHAN · SALES</h1>
+ <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="rng"><button data-d="1">Today</button><button data-d="7" class="on">7d</button><button data-d="30">30d</button><button data-d="90">90d</button></div><button class="link" id="gear">⚙ Settings</button></div></div>
+<div class="card set" id="set"><h2>Settings</h2>
+ <label>Web App URL (Apps Script, ends with /exec)<input id="u" placeholder="https://script.google.com/macros/s/…/exec" dir="ltr"></label>
+ <label>Admin key<input id="k" type="password" placeholder="ADMIN_KEY from Code.gs" dir="ltr"></label>
+ <button class="btn" id="save">Save & load</button> <button class="link" id="demo">Preview with demo data</button>
+ <p class="note">The URL and key are stored only in this browser.</p></div>
+<div class="msg" id="msg"></div>
+<div id="app" style="display:none">
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h2>Where sales come from · مصدر الطلبات</h2><table id="srcT"></table><p class="note">Source = the QR / link the customer came through (door, table, instagram …). Orders are counted when the customer presses “Send” in WhatsApp; mark an order <b>cancelled</b> in the Orders sheet (column “status”) to exclude it.</p></div>
+ <div class="grid">
+  <div class="card"><h2>Top items · الأكثر طلبًا</h2><div id="items"></div></div>
+  <div class="card"><h2>Revenue by category · المبيعات حسب القسم</h2><div id="cats"></div></div>
+  <div class="card"><h2>Orders by hour · الطلبات حسب الساعة</h2><div class="hrs" id="hrs"></div><div class="hl" id="hl"></div></div>
+  <div class="card"><h2>Funnel · رحلة الزبون</h2><div class="fun" id="fun"></div><p class="note" id="funn"></p>
+   <h2 style="margin-top:16px">Pickup vs dine-in · Language</h2><div id="mix"></div></div>
+ </div>
+ <div class="card"><h2>Latest orders · آخر الطلبات</h2><table id="last"></table></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},days=7,DATA=null;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+var f3=function(n){return (Math.round(n*1000)/1000).toFixed(3)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+$('u').value=ls('akd_u')||'';$('k').value=ls('akd_k')||'';
+$('gear').onclick=function(){$('set').classList.toggle('show')};
+$('save').onclick=function(){ls('akd_u',$('u').value.trim());ls('akd_k',$('k').value.trim());load()};
+$('demo').onclick=function(){DATA=demo();$('set').classList.remove('show');$('msg').textContent='Demo data — not your real numbers.';draw()};
+document.querySelectorAll('#rng button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#rng button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');days=+b.dataset.d;if(DATA)draw()}});
+function load(){var u=ls('akd_u'),k=ls('akd_k');if(!u||!k){$('set').classList.add('show');$('msg').textContent='Enter the Web App URL and admin key.';return}
+ $('msg').textContent='Loading…';
+ fetch(u+(u.indexOf('?')<0?'?':'&')+'key='+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(d){
+  if(d.error){$('msg').innerHTML='<span class="err">Wrong admin key.</span>';$('set').classList.add('show');return}
+  DATA=d;$('msg').textContent='';$('set').classList.remove('show');draw()}).catch(function(){$('msg').innerHTML='<span class="err">Could not load. Check the URL and that the web app is deployed with access “Anyone”.</span>';$('set').classList.add('show')})}
+function range(){var s=new Date();s.setHours(0,0,0,0);if(days>1)s.setDate(s.getDate()-(days-1));return s.getTime()}
+function agg(){
+ var from=range(),ev=DATA.events.filter(function(e){return +new Date(e.ts)>=from}),od=DATA.orders.filter(function(o){return +new Date(o.ts)>=from&&o.status!=='cancelled'});
+ var A={ev:ev,od:od,visits:{},adds:{},src:{},items:{},cats:{},hrs:new Array(24).fill(0),kind:{},lang:{}};
+ function S(s){return A.src[s]||(A.src[s]={v:0,a:0,o:0,r:0})}
+ ev.forEach(function(e){if(e.type==='visit'&&!A.visits[e.sid]){A.visits[e.sid]=e.src;S(e.src).v++}
+  if(e.type==='add'&&!A.adds[e.sid]){A.adds[e.sid]=e.src;S(e.src).a++}});
+ od.forEach(function(o){var s=S(o.src);s.o++;s.r+=o.total;A.hrs[new Date(o.ts).getHours()]++;A.kind[o.kind]=(A.kind[o.kind]||0)+1;A.lang[o.lang]=(A.lang[o.lang]||0)+1;
+  (o.items||[]).forEach(function(i){var k=i.item+(i.cat&&/Iced Tea|Mojito/.test(i.cat)?' ('+i.cat+')':'');A.items[k]=(A.items[k]||0)+i.q;A.cats[i.cat]=(A.cats[i.cat]||0)+i.q*i.p})});
+ return A}
+function bars(el,map,fmt,max){var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]}).slice(0,max||8),m=Math.max.apply(null,ks.map(function(k){return map[k]}).concat([1]));
+ $(el).innerHTML=ks.length?ks.map(function(k){return '<div class="bar"><span class="n" title="'+esc(k)+'">'+esc(k)+'</span><span class="t"><i style="width:'+(map[k]/m*100)+'%"></i></span><span class="v">'+fmt(map[k])+'</span></div>'}).join(''):'<p class="dim">No data yet</p>'}
+function draw(){
+ $('app').style.display='block';var A=agg(),rev=A.od.reduce(function(a,o){return a+o.total},0),nv=Object.keys(A.visits).length,na=Object.keys(A.adds).length;
+ $('kpis').innerHTML=[['Revenue (OMR)',f3(rev)],['Orders',A.od.length],['Avg order',A.od.length?f3(rev/A.od.length):'–'],['Visitors',nv],['Visit → order',nv?Math.round(A.od.length/nv*100)+'%':'–']].map(function(k){return '<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join('');
+ var rows=Object.keys(A.src).sort(function(a,b){return A.src[b].r-A.src[a].r});
+ $('srcT').innerHTML='<tr><th>Source</th><th>Visitors</th><th>Orders</th><th>Revenue</th><th>Conv.</th></tr>'+(rows.length?rows.map(function(s){var x=A.src[s];return '<tr><td>'+esc(s)+'</td><td>'+x.v+'</td><td>'+x.o+'</td><td>'+f3(x.r)+'</td><td>'+(x.v?Math.round(x.o/x.v*100)+'%':'–')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="dim">No data yet</td></tr>');
+ bars('items',A.items,function(v){return v+'×'});bars('cats',A.cats,f3,8);
+ var mx=Math.max.apply(null,A.hrs.concat([1]));$('hrs').innerHTML=A.hrs.map(function(v,h){return '<div title="'+h+':00 — '+v+' orders" style="height:'+(v/mx*100)+'%"></div>'}).join('');
+ $('hl').innerHTML=A.hrs.map(function(v,h){return '<span>'+(h%3===0?h:'')+'</span>'}).join('');
+ $('fun').innerHTML=[['Visitors',nv],['Added to cart',na],['Sent order',A.od.length]].map(function(f){return '<div><b>'+f[1]+'</b><small>'+f[0]+'</small></div>'}).join('');
+ $('funn').textContent='Visitors and cart adds are counted once per browsing session.';
+ var m2={};Object.keys(A.kind).forEach(function(k){m2[k==='pickup'?'Pickup':'Dine-in']=A.kind[k]});Object.keys(A.lang).forEach(function(k){m2[k==='ar'?'Arabic menu':'English menu']=A.lang[k]});bars('mix',m2,function(v){return v},6);
+ var last=A.od.slice().sort(function(a,b){return +new Date(b.ts)-+new Date(a.ts)}).slice(0,12);
+ $('last').innerHTML='<tr><th>Time</th><th>ID</th><th>Source</th><th>Total</th></tr>'+(last.length?last.map(function(o){var d=new Date(o.ts);return '<tr><td>'+d.toLocaleDateString([], {day:'2-digit',month:'short'})+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</td><td>'+esc(o.id)+'</td><td>'+esc(o.src)+'</td><td>'+f3(o.total)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="dim">No orders yet</td></tr>')}
+function demo(){var items=[['Latte','Espresso Bar',1.3],['Cappuccino','Espresso Bar',1.3],['Spanish Latte','Espresso Bar',1.6],['V60 Ethiopia','Brew Bar',2.1],['Chinese Tea Experience','Traditional Drinks',1.5],['Iced Matcha','Matcha & Chocolate',1.8],['San Sebastián Cheesecake','Desserts',1.9],['Passion Fruit','Mojito',1.2],['Cookies','Desserts',.4]],
+ srcs=['door','door','door','instagram','table','direct','cup'],ev=[],od=[],now=Date.now(),r=function(n){return Math.floor(Math.random()*n)};
+ for(var i=0;i<420;i++){var t=new Date(now-r(30*864e5-1)-r(864e5));t.setHours(8+r(14));var sid='d'+i,s=srcs[r(srcs.length)];ev.push({ts:t.toISOString(),type:'visit',sid:sid,src:s});
+  if(Math.random()<.45){ev.push({ts:t.toISOString(),type:'add',sid:sid,src:s});if(Math.random()<.55){var its=[],tot=0;for(var j=0;j<1+r(3);j++){var it=items[r(items.length)],q=1+r(2);its.push({item:it[0],cat:it[1],v:'',q:q,p:it[2]});tot+=q*it[2]}
+   od.push({ts:t.toISOString(),id:'AK-'+i,src:s,kind:Math.random()<.75?'pickup':'dinein',when:15,total:Math.round(tot*1000)/1000,n:its.length,status:'sent',lang:Math.random()<.6?'ar':'en',sid:sid,items:its})}}}
+ return {events:ev,orders:od}}
+if(location.hash==='#demo'){$('demo').click()}else load();
+})();
+</script></body></html>
